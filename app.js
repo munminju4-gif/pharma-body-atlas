@@ -80,16 +80,16 @@
   let quizInfinite = false;
 
   const QUICK_PICK_IDS = [
-    'acei-arb-renin',
-    'angina-nitrates',
+    'ace-inhibitors',
+    'nitrates-angina',
     'digoxin-ouabain',
-    'albuterol-terbutaline',
+    'saba-asthma',
     'insulins',
     'glp1-agonists',
-    'carbidopa-sinemet',
-    'ppi-omeprazole',
+    'levodopa-carbidopa',
+    'ppi',
     'loop-diuretics',
-    'heparin-lmwh',
+    'heparin',
     'beta-lactams',
     'chemo-targeted'
   ];
