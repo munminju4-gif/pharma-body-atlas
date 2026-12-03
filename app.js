@@ -80,18 +80,18 @@
   let quizInfinite = false;
 
   const QUICK_PICK_IDS = [
+    'catecholamine-pressors',
     'ace-inhibitors',
-    'nitrates-angina',
-    'digoxin-ouabain',
+    'sacubitril-valsartan',
     'saba-asthma',
-    'insulins',
-    'glp1-agonists',
+    'glp1-gip-agonists',
+    'sglt2-inhibitors',
+    'pcab',
     'levodopa-carbidopa',
-    'ppi',
-    'loop-diuretics',
-    'heparin',
-    'beta-lactams',
-    'chemo-targeted'
+    'doac-xa',
+    'pde5-inhibitors',
+    'penicillins',
+    'immune-checkpoint-inhibitors'
   ];
 
   function esc(str) {
@@ -156,8 +156,8 @@
 
   function positionHoverMenu(clientX, clientY) {
     const pad = 16;
-    const menuWidth = 304;
-    const menuHeight = Math.min(hoverMenu.offsetHeight || 360, 390);
+    const menuWidth = 340;
+    const menuHeight = Math.min(hoverMenu.offsetHeight || 410, 440);
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
@@ -286,6 +286,8 @@
 
     const organ = organMap.get(drug.organ);
     const siblings = drugsByOrgan.get(drug.organ) || [];
+    const sameCatSiblings = siblings.filter((s) => s.category === drug.category);
+    const otherCatSiblings = siblings.filter((s) => s.category !== drug.category);
 
     emptyState.classList.add('hidden');
     drugDetail.classList.remove('hidden');
@@ -348,9 +350,9 @@
       </div>
 
       <div class="detail-section">
-        <div class="detail-section-label">${esc(organ.name)}에 작용하는 다른 약물 (${siblings.length})</div>
+        <div class="detail-section-label">같은 세부 분류 비교 · ${esc(drug.category)} (${sameCatSiblings.length})</div>
         <div class="related-list">
-          ${siblings
+          ${sameCatSiblings
             .map(
               (s) => `
               <button
@@ -363,6 +365,29 @@
             .join('')}
         </div>
       </div>
+
+      ${
+        otherCatSiblings.length > 0
+          ? `
+          <details class="other-siblings-details">
+            <summary>${esc(organ.name)}의 다른 세부 분류 약물 더 보기 (${otherCatSiblings.length})</summary>
+            <div class="related-list" style="margin-top:10px;">
+              ${otherCatSiblings
+                .map(
+                  (s) => `
+                  <button
+                    type="button"
+                    class="related-btn"
+                    data-drug-id="${esc(s.id)}"
+                  >${esc(s.korName)}</button>
+                `
+                )
+                .join('')}
+            </div>
+          </details>
+        `
+          : ''
+      }
     `;
 
     drugDetail.querySelectorAll('.related-btn').forEach((btn) => {

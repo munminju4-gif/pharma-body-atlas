@@ -576,13 +576,32 @@ body {
   color: #fff;
 }
 
+.other-siblings-details {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 13px;
+  background: var(--surface-soft);
+}
+
+.other-siblings-details summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.other-siblings-details summary:hover {
+  color: var(--primary);
+}
+
 /* Floating Hover Menu near Cursor */
 .hover-menu {
   position: fixed;
   z-index: 100;
-  width: 300px;
-  max-height: 390px;
-  background: rgba(255, 255, 255, 0.96);
+  width: 338px;
+  max-height: 440px;
+  background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(148, 163, 184, 0.35);
@@ -663,10 +682,17 @@ body {
 }
 
 .hover-cat-label {
-  font-size: 0.7rem;
+  position: sticky;
+  top: -6px;
+  z-index: 2;
+  background: rgba(248, 250, 252, 0.96);
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.72rem;
   font-weight: 800;
-  color: var(--text-light);
-  padding: 6px 8px 2px;
+  color: var(--primary);
+  padding: 6px 9px 4px;
+  margin-top: 2px;
+  border-radius: 6px;
 }
 
 .hover-drug-item {
