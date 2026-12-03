@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>약물학 인체 작용 아틀라스 &amp; 퀴즈</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7Z" />
+          <path d="m8.5 8.5 7 7" />
+        </svg>
+      </div>
+      <div>
+        <h1>약물학 인체 작용 아틀라스</h1>
+        <p class="subtitle">신체 부위 호버 확대 · 약물 탐색 · 유사 계열 고난도 퀴즈</p>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" role="tablist" aria-label="모드 전환">
+      <button id="tab-atlas" class="mode-tab is-active" type="button" role="tab" aria-selected="true">
+        인체 아틀라스
+      </button>
+      <button id="tab-quiz" class="mode-tab" type="button" role="tab" aria-selected="false">
+        퀴즈 모드
+      </button>
+    </nav>
+
+    <div class="search-wrap" id="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="약물명, 질환명, 기전 검색 (예: digoxin, 고혈압, 천식, 위고비)..."
+        autocomplete="off"
+      />
+      <div id="search-results" class="search-results hidden" role="listbox"></div>
+    </div>
+  </header>
+
+  <!-- ==================== 1. 아틀라스 뷰 ==================== -->
+  <main class="workspace" id="atlas-view">
+    <section class="atlas-stage" id="atlas-stage">
+      <div class="stage-toolbar">
+        <div class="hint-pill">
+          <span class="pulse-dot"></span>
+          부위 근처에 <strong>마우스 올리기</strong> → 확대 &amp; 약물 선택 · <strong>클릭</strong>으로 목록 고정
+        </div>
+        <button id="reset-zoom-btn" class="ghost-btn" type="button" title="확대 초기화">초기화</button>
+      </div>
+
+      <div class="body-viewport" id="body-viewport">
+        <div class="body-zoom-layer" id="body-zoom-layer">
+          <svg
+            id="body-svg"
+            viewBox="0 0 400 620"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-label="인체 약물 작용 부위 다이어그램"
+          >
+            <defs>
+              <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8fafc" />
+                <stop offset="100%" stop-color="#e2e8f0" />
+              </linearGradient>
+              <filter id="organGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.18" />
+              </filter>
+            </defs>
+
+            <!-- 인체 실루엣 -->
+            <g class="human-silhouette" pointer-events="none">
+              <ellipse cx="200" cy="70" rx="38" ry="46" fill="url(#bodyGrad)" stroke="#cbd5e1" stroke-width="2" />
+              <path d="M182 112 L182 138 L218 138 L218 112 Z" fill="url(#bodyGrad)" stroke="#cbd5e1" stroke-width="1.5" />
+              <path
+                d="M182 136
+                   C142 140 112 152 100 182
+                   L76 296 C72 312 86 320 96 306 L124 218
+                   L132 348 L128 408
+                   L136 584 C137 600 164 600 166 584 L182 436
+                   L200 426 L218 436
+                   L234 584 C236 600 263 600 264 584 L272 408
+                   L268 348 L276 218
+                   L304 306 C314 320 328 312 324 296 L300 182
+                   C288 152 258 140 218 136 Z"
+                fill="url(#bodyGrad)"
+                stroke="#cbd5e1"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </g>
+
+            <!-- 혈관 계통 -->
+            <g class="organ-group" data-organ="vessels" style="transform-origin: 120px 222px;">
+              <circle class="hit-halo" cx="120" cy="222" r="34" />
+              <path
+                class="organ-shape vessel-path"
+                d="M192 175 C160 175 134 185 114 216 L90 296 M192 200 C166 205 148 232 146 286"
+                fill="none"
+                stroke="#e11d48"
+                stroke-width="4.5"
+                stroke-linecap="round"
+              />
+              <path
+                class="organ-shape vessel-path"
+                d="M196 180 C164 182 140 194 121 224 L98 298"
+                fill="none"
+                stroke="#3b82f6"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                opacity="0.7"
+              />
+              <circle class="organ-node" cx="116" cy="218" r="7" fill="#e11d48" />
+            </g>
+
+            <!-- 1. 뇌 & 중추신경계 -->
+            <g class="organ-group" data-organ="brain" style="transform-origin: 200px 60px;">
+              <circle class="hit-halo" cx="200" cy="60" r="36" />
+              <path
+                class="organ-shape"
+                d="M174 62 C170 44 184 32 200 33 C216 32 230 44 226 62 C228 73 218 82 206 80 L200 84 L194 80 C182 82 172 73 174 62 Z"
+                fill="#818cf8"
+                stroke="#4f46e5"
+                stroke-width="2"
+              />
+              <path d="M200 35 L200 79 M184 52 C190 56 194 52 198 56 M216 52 C210 56 206 52 202 56" stroke="#e0e7ff" stroke-width="1.6" fill="none" stroke-linecap="round" />
+            </g>
+
+            <!-- 2. 눈 (안과) -->
+            <g class="organ-group" data-organ="eye" style="transform-origin: 220px 80px;">
+              <circle class="hit-halo" cx="222" cy="80" r="20" />
+              <ellipse class="organ-shape" cx="216" cy="80" rx="9" ry="5.5" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+              <circle cx="216" cy="80" r="3" fill="#0ea5e9" />
+              <circle cx="216" cy="80" r="1.3" fill="#0f172a" />
+            </g>
+
+            <!-- 3. 갑상샘 -->
+            <g class="organ-group" data-organ="thyroid" style="transform-origin: 200px 124px;">
+              <circle class="hit-halo" cx="200" cy="124" r="22" />
+              <path
+                class="organ-shape"
+                d="M188 117 C184 122 185 132 192 132 C196 132 198 128 200 128 C202 128 204 132 208 132 C215 132 216 122 212 117 C208 115 204 121 200 121 C196 121 192 115 188 117 Z"
+                fill="#c084fc"
+                stroke="#9333ea"
+                stroke-width="1.8"
+              />
+            </g>
+
+            <!-- 4. 폐 & 기관지 -->
+            <g class="organ-group" data-organ="lungs" style="transform-origin: 235px 195px;">
+              <circle class="hit-halo" cx="236" cy="195" r="38" />
+              <path d="M200 136 L200 168 M200 168 L178 184 M200 168 L222 184" stroke="#0891b2" stroke-width="3.5" stroke-linecap="round" fill="none" />
+              <path
+                class="organ-shape"
+                d="M192 162 C170 162 150 182 148 214 C147 230 160 238 176 234 C186 231 192 220 192 204 Z"
+                fill="#67e8f9"
+                stroke="#0891b2"
+                stroke-width="2"
+                opacity="0.88"
+              />
+              <path
+                class="organ-shape"
+                d="M208 162 C230 162 250 182 252 214 C253 230 240 238 224 234 C214 231 208 220 208 204 Z"
+                fill="#67e8f9"
+                stroke="#0891b2"
+                stroke-width="2"
+                opacity="0.88"
+              />
+            </g>
+
+            <!-- 5. 심장 -->
+            <g class="organ-group" data-organ="heart" style="transform-origin: 196px 206px;">
+              <circle class="hit-halo" cx="196" cy="206" r="28" />
+              <path
+                class="organ-shape"
+                d="M198 194 C194 185 181 186 180 197 C179 209 194 220 202 228 C210 220 223 209 220 196 C218 186 204 186 198 194 Z"
+                fill="#f87171"
+                stroke="#dc2626"
+                stroke-width="2"
+              />
+            </g>
+
+            <!-- 7. 간 & 대사 -->
+            <g class="organ-group" data-organ="liver" style="transform-origin: 170px 266px;">
+              <circle class="hit-halo" cx="170" cy="266" r="30" />
+              <path
+                class="organ-shape"
+                d="M148 256 C152 246 184 244 202 252 C204 260 184 276 164 282 C150 285 144 270 148 256 Z"
+                fill="#d97706"
+                stroke="#92400e"
+                stroke-width="2"
+                opacity="0.92"
+              />
+            </g>
+
+            <!-- 8. 위장관 -->
+            <g class="organ-group" data-organ="stomach" style="transform-origin: 222px 288px;">
+              <circle class="hit-halo" cx="222" cy="288" r="32" />
+              <path
+                class="organ-shape"
+                d="M206 254 C226 250 244 264 242 284 C240 298 220 302 204 294 C196 290 196 276 204 270 C210 266 202 258 206 254 Z"
+                fill="#fbbf24"
+                stroke="#d97706"
+                stroke-width="2"
+              />
+              <path
+                class="organ-shape"
+                d="M174 342 C174 334 226 334 226 344 C226 352 174 352 174 360 C174 368 226 368 226 376"
+                fill="none"
+                stroke="#f59e0b"
+                stroke-width="9"
+                stroke-linecap="round"
+                opacity="0.72"
+              />
+            </g>
+
+            <!-- 9. 췌장 -->
+            <g class="organ-group" data-organ="pancreas" style="transform-origin: 212px 308px;">
+              <circle class="hit-halo" cx="212" cy="308" r="24" />
+              <path
+                class="organ-shape"
+                d="M188 310 C196 300 226 298 238 306 C242 310 236 318 222 317 C208 316 194 318 188 310 Z"
+                fill="#fde047"
+                stroke="#ca8a04"
+                stroke-width="1.8"
+              />
+            </g>
+
+            <!-- 10. 부신 -->
+            <g class="organ-group" data-organ="adrenal" style="transform-origin: 164px 306px;">
+              <circle class="hit-halo" cx="164" cy="306" r="20" />
+              <path
+                class="organ-shape"
+                d="M154 311 L164 296 L174 311 Z"
+                fill="#fb923c"
+                stroke="#c2410c"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+            </g>
+
+            <!-- 11. 신장 -->
+            <g class="organ-group" data-organ="kidney" style="transform-origin: 236px 332px;">
+              <circle class="hit-halo" cx="236" cy="332" r="28" />
+              <path
+                class="organ-shape"
+                d="M162 314 C150 314 148 338 160 344 C168 348 174 338 170 330 C168 326 174 316 162 314 Z"
+                fill="#34d399"
+                stroke="#059669"
+                stroke-width="2"
+              />
+              <path
+                class="organ-shape"
+                d="M238 314 C250 314 252 338 240 344 C232 348 226 338 230 330 C232 326 226 316 238 314 Z"
+                fill="#34d399"
+                stroke="#059669"
+                stroke-width="2"
+              />
+            </g>
+
+            <!-- 12. 생식기관 & 전립선 -->
+            <g class="organ-group" data-organ="reproductive" style="transform-origin: 200px 398px;">
+              <circle class="hit-halo" cx="200" cy="398" r="28" />
+              <path
+                class="organ-shape"
+                d="M182 388 C188 384 212 384 218 388 L208 412 C204 416 196 416 192 412 Z"
+                fill="#f472b6"
+                stroke="#db2777"
+                stroke-width="2"
+              />
+              <circle cx="177" cy="390" r="4.5" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5" />
+              <circle cx="223" cy="390" r="4.5" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5" />
+            </g>
+
+            <!-- 13. 뼈 & 관절 -->
+            <g class="organ-group" data-organ="bones" style="transform-origin: 244px 495px;">
+              <circle class="hit-halo" cx="244" cy="495" r="36" />
+              <path class="organ-shape" d="M238 446 L248 548" stroke="#94a3b8" stroke-width="10" stroke-linecap="round" />
+              <circle class="organ-shape" cx="243" cy="498" r="11" fill="#e2e8f0" stroke="#475569" stroke-width="2.2" />
+              <circle cx="243" cy="498" r="4" fill="#64748b" />
+            </g>
+
+            <!-- 14. 골격근 & 말초신경 -->
+            <g class="organ-group" data-organ="muscle" style="transform-origin: 152px 482px;">
+              <circle class="hit-halo" cx="152" cy="482" r="36" />
+              <path
+                class="organ-shape"
+                d="M158 442 C142 456 138 492 148 524 C158 518 168 486 164 452 Z"
+                fill="#fb923c"
+                stroke="#ea580c"
+                stroke-width="2"
+              />
+              <path d="M154 446 C149 472 155 496 150 520" stroke="#fef08a" stroke-width="2" fill="none" stroke-dasharray="3 3" />
+            </g>
+
+            <!-- 15. 전신 감염 & 알레르기 (우측 상단) -->
+            <g class="organ-group" data-organ="systemic" style="transform-origin: 334px 150px;">
+              <circle class="hit-halo" cx="334" cy="150" r="38" />
+              <circle class="organ-shape" cx="334" cy="150" r="26" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.2" />
+              <path d="M334 135 L345 141 V152 C345 159 340 164 334 167 C328 164 323 159 323 152 V141 Z" fill="#14b8a6" />
+              <path d="M330 151 L333 154 L339 147" stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="334" y="190" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">전신 감염·알레르기</text>
+            </g>
+
+            <!-- 16. 항암 & 면역약리 (좌측 상단) -->
+            <g class="organ-group" data-organ="immune" style="transform-origin: 66px 150px;">
+              <circle class="hit-halo" cx="66" cy="150" r="38" />
+              <circle class="organ-shape" cx="66" cy="150" r="26" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.2" />
+              <circle cx="66" cy="150" r="9" fill="#8b5cf6" />
+              <circle cx="55" cy="140" r="3.5" fill="#c4b5fd" />
+              <circle cx="78" cy="142" r="3.5" fill="#c4b5fd" />
+              <circle cx="76" cy="161" r="3.5" fill="#c4b5fd" />
+              <circle cx="55" cy="160" r="3.5" fill="#c4b5fd" />
+              <text x="66" y="190" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d28d9">항암·면역약리</text>
+            </g>
+
+            <!-- 부위 라벨 -->
+            <g class="organ-labels" pointer-events="none">
+              <text x="200" y="22" text-anchor="middle">뇌·중추신경</text>
+              <text x="256" y="83" text-anchor="start">눈</text>
+              <text x="242" y="128" text-anchor="start">갑상샘</text>
+              <text x="268" y="210" text-anchor="start">폐·기관지</text>
+              <text x="86" y="232" text-anchor="end">혈관·혈액</text>
+              <text x="136" y="266" text-anchor="end">간</text>
+              <text x="266" y="286" text-anchor="start">위장관</text>
+              <text x="136" y="308" text-anchor="end">부신</text>
+              <text x="266" y="336" text-anchor="start">신장</text>
+              <text x="200" y="432" text-anchor="middle">생식·전립선</text>
+              <text x="118" y="486" text-anchor="end">골격근·신경</text>
+              <text x="276" y="500" text-anchor="start">뼈·관절</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="organ-chip-bar" id="organ-chip-bar"></div>
+    </section>
+
+    <aside class="detail-panel" id="detail-panel" aria-live="polite">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-badge">3단계 약물 학습법</div>
+        <h2>장소 → 행동 → 결과로 한 번에 이해하기</h2>
+        <ol class="guide-steps">
+          <li><strong>1단계 · 장소 떠올리기</strong>: 인체 부위 근처에 마우스를 올리면 확대되며 약물 목록이 뜹니다.</li>
+          <li><strong>2단계 · 행동 떠올리기</strong>: 약물을 클릭해 무엇을 열거나·막거나·촉진하는지 확인하세요.</li>
+          <li><strong>3단계 · 결과 떠올리기</strong>: 그 행동으로 생기는 효능과 부작용을 연결하고, 상단 <strong>퀴즈 모드</strong>로 점검하세요.</li>
+        </ol>
+
+        <div class="quick-picks">
+          <h3>자주 보는 핵심 약물 바로 보기</h3>
+          <div class="quick-pick-chips" id="quick-pick-chips"></div>
+        </div>
+      </div>
+
+      <div class="drug-detail hidden" id="drug-detail"></div>
+    </aside>
+  </main>
+
+  <!-- ==================== 2. 고난도 퀴즈 뷰 ==================== -->
+  <main class="quiz-workspace hidden" id="quiz-view">
+    <section class="quiz-card">
+      <div class="quiz-controls">
+        <div class="quiz-control-group">
+          <label for="quiz-scope">출제 범위</label>
+          <select id="quiz-scope"></select>
+        </div>
+        <div class="quiz-control-group">
+          <label for="quiz-count">문항 수</label>
+          <select id="quiz-count">
+            <option value="10" selected>10문제</option>
+            <option value="20">20문제</option>
+            <option value="999">무한 모드</option>
+          </select>
+        </div>
+        <button id="quiz-restart-btn" class="primary-btn" type="button">새 퀴즈 시작</button>
+      </div>
+
+      <div class="quiz-status-bar">
+        <div class="quiz-progress-wrap">
+          <span id="quiz-progress-text">1 / 10</span>
+          <div class="quiz-progress-track">
+            <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+          </div>
+        </div>
+        <div class="quiz-stats">
+          <span class="stat-pill stat-score">정답 <strong id="quiz-score">0</strong></span>
+          <span class="stat-pill stat-streak">연속 <strong id="quiz-streak">0</strong></span>
+          <span class="stat-pill stat-hard">고난도 · 유사계열 보기</span>
+        </div>
+      </div>
+
+      <!-- 문제 영역 -->
+      <div id="quiz-stage">
+        <div class="quiz-prompt-card">
+          <div class="quiz-prompt-top">
+            <span class="quiz-label">3단계 단서를 보고 해당하는 약물을 고르세요</span>
+            <button id="quiz-hint-btn" class="ghost-btn" type="button">1단계 장소 보기</button>
+          </div>
+
+          <div class="quiz-clues step-flow">
+            <div class="quiz-clue-row step-row">
+              <span class="clue-tag clue-step1">1단계 · 장소</span>
+              <div class="clue-text">
+                <span id="quiz-step1-placeholder" class="step1-locked">어디에서 일하는 약일까요? (우측 버튼으로 힌트 확인)</span>
+                <div id="quiz-hint-box" class="quiz-hint-box hidden"></div>
+              </div>
+            </div>
+            <div class="quiz-clue-row step-row">
+              <span class="clue-tag clue-step2">2단계 · 행동</span>
+              <div id="quiz-mechanism" class="clue-text"></div>
+            </div>
+            <div class="quiz-clue-row step-row">
+              <span class="clue-tag clue-step3">3단계 · 결과</span>
+              <div class="clue-result-stack">
+                <div class="clue-sub-row"><strong>효능:</strong> <span id="quiz-treats"></span></div>
+                <div class="clue-sub-row clue-sub-warn"><strong>부작용·포인트:</strong> <span id="quiz-warning"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-options" id="quiz-options"></div>
+
+        <div id="quiz-feedback" class="quiz-feedback hidden"></div>
+
+        <div class="quiz-footer">
+          <span class="shortcut-hint">단축키: 1~4번 선택 · Enter 다음 문제</span>
+          <button id="quiz-next-btn" class="primary-btn hidden" type="button">다음 문제 →</button>
+        </div>
+      </div>
+
+      <!-- 결과 요약 영역 -->
+      <div id="quiz-summary" class="quiz-summary hidden"></div>
+    </section>
+  </main>
+
+  <!-- 커서 옆 플로팅 약물 선택 메뉴 -->
+  <div id="hover-menu" class="hover-menu hidden" role="dialog" aria-label="부위별 약물 목록">
+    <div class="hover-menu-header">
+      <div>
+        <span class="hover-organ-dot" id="hover-organ-dot"></span>
+        <strong id="hover-organ-name">부위명</strong>
+        <span class="hover-organ-count" id="hover-organ-count">0개</span>
+      </div>
+      <span class="pin-badge hidden" id="pin-badge">고정됨</span>
+    </div>
+    <p class="hover-organ-summary" id="hover-organ-summary"></p>
+    <div class="hover-drug-list" id="hover-drug-list"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
